@@ -25,7 +25,7 @@ class Job:
         self.fn = fn
         self.status = "queued"  # queued | running | done | error | cancelled
         self.progress: float | None = None
-        self.message = "Čeká ve frontě"
+        self.message = "Waiting in queue"
         self.outputs: list[str] = []
         self.error = ""
         self.created = time.time()
@@ -75,10 +75,10 @@ class JobManager:
             return
         if job.status == "queued":
             job.status = "cancelled"
-            job.message = "Zrušeno"
+            job.message = "Cancelled"
             job.finished = time.time()
         elif job.status == "running":
-            job.message = "Ruším…"
+            job.message = "Cancelling…"
             job.ctx.cancel()
 
     def dismiss(self, jid: int):
@@ -98,7 +98,7 @@ class JobManager:
             if job.status != "queued":
                 continue
             job.status = "running"
-            job.message = "Spouštím…"
+            job.message = "Starting…"
             try:
                 outs = job.fn(job.ctx)
                 job.ctx.check()
@@ -109,16 +109,16 @@ class JobManager:
             except Cancelled:
                 job.ctx.cleanup()
                 job.status = "cancelled"
-                job.message = "Zrušeno"
+                job.message = "Cancelled"
             except ConvertError as e:
                 job.ctx.cleanup()
                 job.status = "error"
                 job.error = str(e)
-                job.message = "Chyba"
+                job.message = "Error"
             except Exception as e:  # unexpected bug: keep details in the log
                 log.error("Job %s failed:\n%s", job.id, traceback.format_exc())
                 job.ctx.cleanup()
                 job.status = "error"
                 job.error = f"{type(e).__name__}: {e}"
-                job.message = "Chyba"
+                job.message = "Error"
             job.finished = time.time()

@@ -62,15 +62,15 @@ def _ffmpeg_error(log: str) -> str:
     for ln in reversed(lines):
         low = ln.lower()
         if "invalid data found" in low:
-            return "Soubor je poškozený nebo to není podporovaný formát."
+            return "The file is corrupted or uses an unsupported format."
         if "does not contain any stream" in low or "matches no streams" in low:
-            return "Soubor neobsahuje potřebnou stopu (zvuk/video)."
+            return "The file does not contain the required audio or video stream."
     useful = [ln for ln in lines if not ln.startswith(("Press [q]", "frame=", "size="))]
-    return "ffmpeg: " + (" | ".join(useful[-2:])[:400] if useful else "neznámá chyba")
+    return "ffmpeg: " + (" | ".join(useful[-2:])[:400] if useful else "unknown error")
 
 
 def run_ffmpeg(ctx: Ctx, in_args: list[str], out_args: list[str], dst: str,
-               duration: float = 0.0, label: str = "Převádím"):
+               duration: float = 0.0, label: str = "Converting"):
     cmd = [ffmpeg_exe(), "-hide_banner", "-nostdin", "-y", *in_args, *out_args,
            "-progress", "pipe:1", "-nostats", dst]
     ctx.check()
@@ -120,11 +120,11 @@ AUDIO_COPY = {"mp3": {"mp3"}, "m4a": {"aac", "alac"}, "flac": {"flac"}, "opus": 
 def convert_audio(src: str, ctx: Ctx, fmt: str, from_video: bool = False) -> list[str]:
     info = probe(src)
     if not info["audio"]:
-        raise ConvertError("Soubor neobsahuje žádnou zvukovou stopu.")
+        raise ConvertError("The file contains no audio stream.")
     dst = ctx.out_file(src, fmt)
     copy = from_video and info["audio"] in AUDIO_COPY.get(fmt, ())
     codec = ["-c:a", "copy"] if copy else AUDIO_ENC[fmt]
-    label = "Extrahuji zvuk" if from_video else "Převádím zvuk"
+    label = "Extracting audio" if from_video else "Converting audio"
     run_ffmpeg(ctx, ["-i", src], ["-map", "0:a:0", "-vn", "-sn", "-dn", *codec], dst, info["duration"], label)
     return [dst]
 
@@ -132,11 +132,11 @@ def convert_audio(src: str, ctx: Ctx, fmt: str, from_video: bool = False) -> lis
 def audio_waveform(src: str, ctx: Ctx) -> list[str]:
     info = probe(src)
     if not info["audio"]:
-        raise ConvertError("Soubor neobsahuje žádnou zvukovou stopu.")
+        raise ConvertError("The file contains no audio stream.")
     dst = ctx.out_file(src, "png", " (vlna)")
     graph = "aformat=channel_layouts=mono,showwavespic=s=1800x400:colors=0x8b5cf6"
     run_ffmpeg(ctx, ["-i", src], ["-filter_complex", graph, "-frames:v", "1", "-update", "1"], dst, 0,
-               "Kreslím zvukovou vlnu")
+               "Creating waveform")
     return [dst]
 
 
@@ -174,81 +174,81 @@ def _remux_args(info: dict, fmt: str) -> list[str] | None:
 def convert_video(src: str, ctx: Ctx, fmt: str) -> list[str]:
     info = probe(src)
     if not info["video"]:
-        raise ConvertError("Soubor neobsahuje video.")
+        raise ConvertError("The file contains no video stream.")
     dst = ctx.out_file(src, fmt)
     remux = _remux_args(info, fmt)
     if remux:
         try:
-            run_ffmpeg(ctx, ["-i", src], remux, dst, info["duration"], "Přebaluji bez ztráty kvality")
+            run_ffmpeg(ctx, ["-i", src], remux, dst, info["duration"], "Remuxing without quality loss")
             return [dst]
         except ConvertError:
             pass  # fall back to full re-encode
     out = ["-map", "0:v:0", "-map", "0:a?", "-sn", "-dn", "-vf", EVEN, *VIDEO_ENC[fmt]]
-    run_ffmpeg(ctx, ["-i", src], out, dst, info["duration"], "Kóduji video")
+    run_ffmpeg(ctx, ["-i", src], out, dst, info["duration"], "Encoding video")
     return [dst]
 
 
 def video_to_gif(src: str, ctx: Ctx) -> list[str]:
     info = probe(src)
     if not info["video"]:
-        raise ConvertError("Soubor neobsahuje video.")
+        raise ConvertError("The file contains no video stream.")
     dst = ctx.out_file(src, "gif")
     dur = min(info["duration"] or GIF_MAX_SECONDS, GIF_MAX_SECONDS)
     vf = ("fps=12,scale='min(480,iw)':-2:flags=lanczos,split[a][b];"
           "[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4")
     run_ffmpeg(ctx, ["-t", str(GIF_MAX_SECONDS), "-i", src], ["-vf", vf, "-loop", "0", "-an"], dst, dur,
-               "Vytvářím GIF")
+               "Creating GIF")
     return [dst]
 
 
 def video_small(src: str, ctx: Ctx) -> list[str]:
     info = probe(src)
     if not info["video"]:
-        raise ConvertError("Soubor neobsahuje video.")
-    dst = ctx.out_file(src, "mp4", " (menší)")
+        raise ConvertError("The file contains no video stream.")
+    dst = ctx.out_file(src, "mp4", " (smaller)")
     # Shorter side at most 720 px, both sides even.
     vf = ("scale='if(gte(iw,ih),-2,min(720,trunc(iw/2)*2))'"
           ":'if(gte(iw,ih),min(720,trunc(ih/2)*2),-2)'")
     out = ["-map", "0:v:0", "-map", "0:a?", "-sn", "-dn", "-vf", vf,
            "-c:v", "libx264", "-preset", "medium", "-crf", "27", "-pix_fmt", "yuv420p",
            "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart"]
-    run_ffmpeg(ctx, ["-i", src], out, dst, info["duration"], "Zmenšuji video")
+    run_ffmpeg(ctx, ["-i", src], out, dst, info["duration"], "Resizing video")
     return [dst]
 
 
 def video_mute(src: str, ctx: Ctx) -> list[str]:
     info = probe(src)
     ext = split_name(src)[1] or "mp4"
-    dst = ctx.out_file(src, ext, " (bez zvuku)")
+    dst = ctx.out_file(src, ext, " (muted)")
     try:
         run_ffmpeg(ctx, ["-i", src], ["-map", "0", "-map", "-0:a", "-c", "copy"], dst, info["duration"],
-                   "Odstraňuji zvuk")
+                   "Removing audio")
     except ConvertError:
         run_ffmpeg(ctx, ["-i", src], ["-map", "0:v:0", "-c", "copy", "-an"], dst, info["duration"],
-                   "Odstraňuji zvuk")
+                   "Removing audio")
     return [dst]
 
 
 def video_frame(src: str, ctx: Ctx) -> list[str]:
     info = probe(src)
     if not info["video"]:
-        raise ConvertError("Soubor neobsahuje video.")
+        raise ConvertError("The file contains no video stream.")
     t = info["duration"] * 0.1 if info["duration"] > 2 else 0
-    dst = ctx.out_file(src, "jpg", " (snímek)")
+    dst = ctx.out_file(src, "jpg", " (frame)")
     run_ffmpeg(ctx, ["-ss", f"{t:.2f}", "-i", src], ["-frames:v", "1", "-q:v", "2", "-update", "1"], dst, 0,
-               "Ukládám snímek")
+               "Saving frame")
     return [dst]
 
 
 def video_frames(src: str, ctx: Ctx) -> list[str]:
     info = probe(src)
     if not info["video"]:
-        raise ConvertError("Soubor neobsahuje video.")
+        raise ConvertError("The file contains no video stream.")
     stem = split_name(src)[0]
-    folder = ctx.out_folder(os.path.dirname(src), f"{stem} (snímky)")
+    folder = ctx.out_folder(os.path.dirname(src), f"{stem} (frames)")
     pattern = os.path.join(folder, stem.replace("%", "%%") + "-%04d.png")
     dur = min(info["duration"], 300)
-    run_ffmpeg(ctx, ["-i", src], ["-vf", "fps=1", "-frames:v", "300"], pattern, dur, "Ukládám snímky (1 za sekundu)")
+    run_ffmpeg(ctx, ["-i", src], ["-vf", "fps=1", "-frames:v", "300"], pattern, dur, "Saving frames (1 per second)")
     return [folder]
 
 

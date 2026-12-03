@@ -118,26 +118,26 @@ PPT_CODES = {"pdf": 32, "pptx": 24, "png": 0}
 
 def _run(app: str, script: str, env_extra: dict, ctx: Ctx, timeout: int = 300):
     if not available(app):
-        raise ConvertError(f"Microsoft {app} není nainstalovaný.")
+        raise ConvertError(f"Microsoft {app} is not installed.")
     encoded = base64.b64encode(script.encode("utf-16-le")).decode("ascii")
     env = dict(os.environ, **env_extra)
     cmd = ["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
            "-EncodedCommand", encoded]
-    ctx.progress(None, f"Čekám na {app}…")
+    ctx.progress(None, f"Waiting for {app}…")
     with _lock:
         ctx.check()
-        ctx.progress(None, f"Převádím pomocí Microsoft {app}…")
+        ctx.progress(None, f"Converting with Microsoft {app}…")
         p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL,
                              env=env, creationflags=NO_WINDOW)
         try:
             _, err = p.communicate(timeout=timeout)
         except subprocess.TimeoutExpired:
             p.kill()
-            raise ConvertError(f"{app} neodpověděl včas.")
+            raise ConvertError(f"{app} did not respond in time.")
     ctx.check()
     if p.returncode != 0:
         lines = [ln.strip() for ln in err.decode("utf-8", "replace").splitlines() if ln.strip()]
-        raise ConvertError(f"{app}: " + (lines[-1] if lines else "převod se nepovedl"))
+        raise ConvertError(f"{app}: " + (lines[-1] if lines else "conversion failed"))
 
 
 def word_convert(src: str, ctx: Ctx, fmt: str) -> list[str]:
@@ -155,7 +155,7 @@ def excel_convert(src: str, ctx: Ctx, fmt: str) -> list[str]:
 def powerpoint_convert(src: str, ctx: Ctx, fmt: str) -> list[str]:
     stem = split_name(src)[0]
     if fmt == "png":
-        dst = ctx.out_folder(os.path.dirname(src), f"{stem} (snímky)")
+        dst = ctx.out_folder(os.path.dirname(src), f"{stem} (slides)")
     else:
         dst = ctx.out_file(src, fmt)
     env = {"FMT_SRC": os.path.abspath(src), "FMT_DST": dst, "FMT_CODE": str(PPT_CODES[fmt]), "FMT_STEM": stem}

@@ -72,9 +72,9 @@
   };
 
   const NAMES = {
-    folder: 'Složka', image: 'Obrázek', video: 'Video', audio: 'Zvuk', pdf: 'Dokument PDF',
-    doc: 'Dokument Word', sheet: 'Tabulka', slides: 'Prezentace', text: 'Text', code: 'Kód',
-    archive: 'Archiv', ebook: 'E-kniha', exe: 'Program', other: 'Soubor',
+    folder: 'Folder', image: 'Image', video: 'Video', audio: 'Audio', pdf: 'PDF document',
+    doc: 'Word document', sheet: 'Spreadsheet', slides: 'Presentation', text: 'Text', code: 'Code',
+    archive: 'Archive', ebook: 'E-book', exe: 'Application', other: 'File',
   };
 
   // Glyph drawn in the middle of the file icon, in the kind's color.

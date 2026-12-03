@@ -102,12 +102,12 @@ def html_to_pdf(body: str, dst: str, ctx: Ctx, base_dir: str | None = None):
         story.draw(dev)
         writer.end_page()
         pages += 1
-        ctx.progress(None, f"Sázím stránku {pages}")
+        ctx.progress(None, f"Laying out page {pages}")
         if pages > 5000:
             break
     writer.close()
     # Embed only the glyphs that are used (whole Windows fonts would add megabytes).
-    ctx.progress(None, "Zmenšuji písma")
+    ctx.progress(None, "Reducing font sizes")
     doc = pymupdf.open("pdf", buf.getvalue())
     try:
         doc.subset_fonts()
@@ -171,11 +171,11 @@ def _open_doc(src: str) -> pymupdf.Document:
     try:
         doc = pymupdf.open(src)
     except Exception as e:
-        raise ConvertError(f"Dokument nejde otevřít: {e}") from e
+        raise ConvertError(f"Cannot open document: {e}") from e
     if doc.needs_pass:
-        raise ConvertError("Dokument je chráněný heslem.")
+        raise ConvertError("The document is password-protected.")
     if doc.page_count == 0:
-        raise ConvertError("Dokument nemá žádné stránky.")
+        raise ConvertError("The document has no pages.")
     return doc
 
 
@@ -191,7 +191,7 @@ def doc_to_images(src: str, ctx: Ctx, fmt: str) -> list[str]:
     digits = max(2, len(str(n)))
     for i, page in enumerate(doc):
         ctx.check()
-        ctx.progress(i / n, f"Stránka {i + 1} z {n}")
+        ctx.progress(i / n, f"Page {i + 1} of {n}")
         pix = page.get_pixmap(dpi=PAGE_DPI, alpha=False)
         path = single if folder is None else os.path.join(folder, f"{stem}-{i + 1:0{digits}d}.{fmt}")
         if fmt == "png":
@@ -208,14 +208,14 @@ def doc_to_text(src: str, ctx: Ctx, fmt: str) -> list[str]:
     parts = []
     for i, page in enumerate(doc):
         ctx.check()
-        ctx.progress(i / n, f"Čtu text ze stránky {i + 1} z {n}")
+        ctx.progress(i / n, f"Reading text from page {i + 1} of {n}")
         parts.append(page.get_text("text" if fmt == "txt" else "html"))
     doc.close()
     dst = ctx.out_file(src, fmt)
     if fmt == "txt":
         text = "\n\n".join(p.strip("\n") for p in parts).strip()
         if not text:
-            raise ConvertError("Dokument neobsahuje žádný text (nejspíš je to sken).")
+            raise ConvertError("The document contains no text. It may be a scan.")
         write_text(dst, text + "\n", bom=True)
     else:
         body = "\n".join(f'<section class="page">{p}</section>' for p in parts)
@@ -224,7 +224,7 @@ def doc_to_text(src: str, ctx: Ctx, fmt: str) -> list[str]:
 
 
 def doc_to_pdf(src: str, ctx: Ctx) -> list[str]:
-    ctx.progress(None, "Převádím na PDF")
+    ctx.progress(None, "Converting to PDF")
     doc = _open_doc(src)
     pdf = pymupdf.open("pdf", doc.convert_to_pdf())
     dst = ctx.out_file(src, "pdf")
@@ -244,7 +244,7 @@ def _docx_html(src: str) -> str:
 def docx_convert(src: str, ctx: Ctx, fmt: str) -> list[str]:
     import mammoth
 
-    ctx.progress(None, "Čtu dokument Word")
+    ctx.progress(None, "Reading Word document")
     title = split_name(src)[0]
     dst = ctx.out_file(src, fmt)
     if fmt == "html":
@@ -281,7 +281,7 @@ def _source_html(src: str) -> str:
 
 def text_convert(src: str, ctx: Ctx, fmt: str) -> list[str]:
     """Conversions for .txt, .md and .html sources."""
-    ctx.progress(None, "Převádím text")
+    ctx.progress(None, "Converting text")
     ext = norm_ext(src)
     title = split_name(src)[0]
     dst = ctx.out_file(src, fmt)
@@ -416,7 +416,7 @@ def merge_to_pdf(paths: list[str], ctx: Ctx) -> list[str]:
     n = len(paths)
     for i, p in enumerate(paths):
         ctx.check()
-        ctx.progress(i / n, f"Přidávám {os.path.basename(p)}")
+        ctx.progress(i / n, f"Adding {os.path.basename(p)}")
         ext = norm_ext(p)
         if ext in ("pdf", "epub", "xps", "oxps", "fb2", "mobi", "cbz", "svg"):
             src = _open_doc(p)
@@ -437,11 +437,11 @@ def merge_to_pdf(paths: list[str], ctx: Ctx) -> list[str]:
                 else:
                     flatten(im).save(buf, "JPEG", quality=92)
         except Exception as e:
-            raise ConvertError(f"{os.path.basename(p)}: obrázek nejde načíst ({e})") from e
+            raise ConvertError(f"{os.path.basename(p)}: cannot load image ({e})") from e
         page_w = 595 if h >= w else 842  # A4 width, portrait or landscape
         page = out.new_page(width=page_w, height=page_w * h / w)
         page.insert_image(page.rect, stream=buf.getvalue())
     folder = os.path.dirname(paths[0])
-    dst = ctx.reserve(os.path.join(folder, "Spojené.pdf"))
+    dst = ctx.reserve(os.path.join(folder, "Combined.pdf"))
     out.save(dst, garbage=3, deflate=True)
     return [dst]

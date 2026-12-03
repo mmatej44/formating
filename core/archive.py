@@ -11,7 +11,7 @@ from .common import ConvertError, Ctx, norm_ext, split_name
 def zip_folder(src: str, ctx: Ctx) -> list[str]:
     src = os.path.abspath(src.rstrip("\\/"))
     parent, name = os.path.split(src)
-    ctx.progress(None, "Procházím složku")
+    ctx.progress(None, "Scanning folder")
     files, empty_dirs = [], []
     for root, dirs, fnames in os.walk(src):
         if not dirs and not fnames:
@@ -24,7 +24,7 @@ def zip_folder(src: str, ctx: Ctx) -> list[str]:
             ctx.check()
             if os.path.abspath(f) == dst:
                 continue
-            ctx.progress(i / n, f"Balím {i + 1} z {len(files)}")
+            ctx.progress(i / n, f"Archiving {i + 1} of {len(files)}")
             try:
                 z.write(f, os.path.join(name, os.path.relpath(f, src)))
             except (PermissionError, OSError):
@@ -54,7 +54,7 @@ def extract(src: str, ctx: Ctx) -> list[str]:
                     ctx.progress(i / max(1, len(members)), f"Rozbaluji {i + 1} z {len(members)}")
                     t.extract(m, folder, filter="data")
     except (zipfile.BadZipFile, tarfile.TarError) as e:
-        raise ConvertError(f"Archiv je poškozený: {e}") from e
+        raise ConvertError(f"The archive is corrupted: {e}") from e
     except RuntimeError as e:  # encrypted zip
-        raise ConvertError("Archiv je zaheslovaný.") from e
+        raise ConvertError("The archive is password-protected.") from e
     return [folder]

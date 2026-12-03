@@ -1,5 +1,5 @@
 @echo off
-rem Vytvori na plose zastupce "Formats", ktery spousti start.bat z teto slozky.
+rem Creates a "Formats" desktop shortcut that launches start.bat from this folder.
 set "FMT_DIR=%~dp0"
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "$d = $env:FMT_DIR; $lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Formats.lnk';" ^
@@ -7,8 +7,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "$s.TargetPath = Join-Path $d 'start.bat'; $s.WorkingDirectory = $d;" ^
   "$s.IconLocation = (Join-Path $d 'formats.ico') + ',0'; $s.Save()"
 if errorlevel 1 (
-  echo Zastupce se nepodarilo vytvorit.
+  echo Could not create the shortcut.
 ) else (
-  echo Zastupce Formats je na plose.
+  echo The Formats shortcut is on your desktop.
 )
 pause

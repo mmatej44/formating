@@ -11,12 +11,12 @@
 
   const CATS = {
     video: { name: 'Video', color: '#a78bfa' },
-    audio: { name: 'Zvuk', color: '#34d399' },
-    image: { name: 'Obrázek', color: '#38bdf8' },
-    document: { name: 'Dokument', color: '#fb923c' },
+    audio: { name: 'Audio', color: '#34d399' },
+    image: { name: 'Image', color: '#38bdf8' },
+    document: { name: 'Document', color: '#fb923c' },
     data: { name: 'Data', color: '#2dd4bf' },
-    archive: { name: 'Archiv', color: '#fbbf24' },
-    action: { name: 'Akce', color: '#f472b6' },
+    archive: { name: 'Archive', color: '#fbbf24' },
+    action: { name: 'Actions', color: '#f472b6' },
   };
   const ORDER = Object.keys(CATS);
 

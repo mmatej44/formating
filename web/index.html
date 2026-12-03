@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="cs" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,16 +15,16 @@
       <span class="brand-mark" id="brand-mark"></span>
       <span class="brand-name">Formats</span>
     </div>
-    <nav id="places" aria-label="Místa"></nav>
+    <nav id="places" aria-label="Locations"></nav>
   </aside>
 
   <main class="main">
     <header class="toolbar">
       <div class="nav-btns">
-        <button class="icon-btn" id="btn-back" title="Zpět (Alt+←)"></button>
-        <button class="icon-btn" id="btn-forward" title="Vpřed (Alt+→)"></button>
-        <button class="icon-btn" id="btn-up" title="O úroveň výš (Backspace)"></button>
-        <button class="icon-btn" id="btn-refresh" title="Obnovit (F5)"></button>
+        <button class="icon-btn" id="btn-back" title="Back (Alt+←)"></button>
+        <button class="icon-btn" id="btn-forward" title="Forward (Alt+→)"></button>
+        <button class="icon-btn" id="btn-up" title="Up one level (Backspace)"></button>
+        <button class="icon-btn" id="btn-refresh" title="Refresh (F5)"></button>
       </div>
       <div class="address" id="address">
         <div class="crumbs" id="crumbs"></div>
@@ -32,7 +32,7 @@
       </div>
       <label class="search">
         <span class="search-ico" id="search-ico"></span>
-        <input id="search" placeholder="Hledat ve složce" spellcheck="false" autocomplete="off">
+        <input id="search" placeholder="Search this folder" spellcheck="false" autocomplete="off">
       </label>
     </header>
 
@@ -41,35 +41,35 @@
       <button class="pill-btn" id="btn-paste" hidden></button>
       <div class="spacer"></div>
       <label class="sort">
-        <select id="sort" title="Řazení">
-          <option value="name">Název</option>
-          <option value="mtime">Datum změny</option>
+        <select id="sort" title="Sort">
+          <option value="name">Name</option>
+          <option value="mtime">Date modified</option>
           <option value="type">Typ</option>
           <option value="size">Velikost</option>
         </select>
-        <button class="icon-btn small" id="btn-sortdir" title="Obrátit řazení"></button>
+        <button class="icon-btn small" id="btn-sortdir" title="Reverse sort order"></button>
       </label>
-      <div class="seg-toggle" role="group" aria-label="Zobrazení">
-        <button class="icon-btn small" id="btn-grid" title="Mřížka"></button>
+      <div class="seg-toggle" role="group" aria-label="View">
+        <button class="icon-btn small" id="btn-grid" title="Grid"></button>
         <button class="icon-btn small" id="btn-list" title="Seznam"></button>
       </div>
-      <button class="icon-btn small" id="btn-hidden" title="Zobrazit skryté soubory"></button>
-      <button class="icon-btn small" id="btn-theme" title="Světlý / tmavý vzhled"></button>
+      <button class="icon-btn small" id="btn-hidden" title="Show hidden files"></button>
+      <button class="icon-btn small" id="btn-theme" title="Light / dark theme"></button>
     </div>
 
     <div class="list-head" id="list-head">
-      <span class="lh-name" data-sort="name">Název</span>
-      <span class="lh-date" data-sort="mtime">Změněno</span>
+      <span class="lh-name" data-sort="name">Name</span>
+      <span class="lh-date" data-sort="mtime">Date modified</span>
       <span class="lh-type" data-sort="type">Typ</span>
       <span class="lh-size" data-sort="size">Velikost</span>
     </div>
-    <section id="view" class="view grid" tabindex="0" aria-label="Soubory"></section>
+    <section id="view" class="view grid" tabindex="0" aria-label="Files"></section>
 
     <footer class="statusbar">
       <span id="status-count"></span>
       <span id="status-sel"></span>
       <span class="spacer"></span>
-      <span class="hint"><kbd>pravé tlačítko</kbd> na souboru = převést do jiného formátu</span>
+      <span class="hint"><kbd>right-click</kbd> a file to convert it to another format</span>
     </footer>
   </main>
 </div>

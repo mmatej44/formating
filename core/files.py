@@ -29,12 +29,12 @@ class ApiError(Exception):
 
 _SHELL_KEY = r"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders"
 QUICK = [
-    ("Plocha", "Desktop", "desktop"),
-    ("Stažené", "{374DE290-123F-4565-9164-39C4925E467B}", "download"),
-    ("Dokumenty", "Personal", "docs"),
-    ("Obrázky", "My Pictures", "pictures"),
-    ("Hudba", "My Music", "music"),
-    ("Videa", "My Video", "video"),
+    ("Desktop", "Desktop", "desktop"),
+    ("Downloads", "{374DE290-123F-4565-9164-39C4925E467B}", "download"),
+    ("Documents", "Personal", "docs"),
+    ("Pictures", "My Pictures", "pictures"),
+    ("Music", "My Music", "music"),
+    ("Videos", "My Video", "video"),
 ]
 
 
@@ -69,7 +69,7 @@ def drives() -> list[dict]:
             if dtype in (2, 5):
                 continue  # empty card reader / DVD drive
             total = free = 0
-        label = _drive_label(root) or {2: "Vyměnitelný disk", 4: "Síťový disk", 5: "DVD"}.get(dtype, "Místní disk")
+        label = _drive_label(root) or {2: "Removable drive", 4: "Network drive", 5: "DVD"}.get(dtype, "Local drive")
         out.append({"name": f"{label} ({letter}:)", "path": root, "total": total, "free": free,
                     "type": {2: "usb", 4: "net", 5: "cd"}.get(dtype, "disk")})
     return out
@@ -77,7 +77,7 @@ def drives() -> list[dict]:
 
 def places() -> dict:
     home = os.path.expanduser("~")
-    quick = [{"name": "Domů", "path": home, "icon": "home"}]
+    quick = [{"name": "Home", "path": home, "icon": "home"}]
     for name, key, icon in QUICK:
         p = _shell_folder(key)
         if p:
@@ -92,7 +92,7 @@ FILE_ATTRIBUTE_SYSTEM = 0x4
 
 
 def crumbs(path: str) -> list[dict]:
-    out = [{"name": "Tento počítač", "path": ""}]
+    out = [{"name": "This PC", "path": ""}]
     if not path:
         return out
     p = Path(path)
@@ -111,7 +111,7 @@ def list_dir(path: str, show_hidden: bool = False) -> dict:
         return {"path": "", "parent": None, "crumbs": crumbs(""), "items": items}
     path = os.path.abspath(path)
     if not os.path.isdir(path):
-        raise ApiError("Složka neexistuje.")
+        raise ApiError("Folder does not exist.")
     items = []
     try:
         with os.scandir(path) as it:
@@ -133,9 +133,9 @@ def list_dir(path: str, show_hidden: bool = False) -> dict:
                     "ext": "" if is_dir else norm_ext(e.name), "hidden": hidden,
                 })
     except PermissionError:
-        raise ApiError("Do této složky nemáš přístup.")
+        raise ApiError("You do not have access to this folder.")
     except OSError as e:
-        raise ApiError(f"Složku nejde otevřít: {e.strerror or e}")
+        raise ApiError(f"Cannot open folder: {e.strerror or e}")
     parent = os.path.dirname(path)
     if parent == path:
         parent = ""
@@ -150,13 +150,13 @@ _BAD_CHARS = set('<>:"/\\|?*')
 def check_name(name: str) -> str:
     name = (name or "").strip().rstrip(".")
     if not name or name in (".", "..") or any(c in _BAD_CHARS or ord(c) < 32 for c in name):
-        raise ApiError('Neplatný název. Nesmí obsahovat znaky < > : " / \\ | ? *')
+        raise ApiError('Invalid name. It cannot contain these characters: < > : " / \\ | ? *')
     return name
 
 
 def open_path(path: str):
     if not os.path.exists(path):
-        raise ApiError("Soubor neexistuje.")
+        raise ApiError("File does not exist.")
     os.startfile(path)
 
 
@@ -168,14 +168,14 @@ def reveal(path: str):
 def explore(path: str):
     """Open a folder in Explorer."""
     if not os.path.isdir(path):
-        raise ApiError("Složka neexistuje.")
+        raise ApiError("Folder does not exist.")
     subprocess.Popen(["explorer", os.path.normpath(path)])
 
 
 def mkdir(parent: str, name: str) -> str:
     target = os.path.join(parent, check_name(name))
     if os.path.exists(target):
-        raise ApiError("Položka s tímto názvem už existuje.")
+        raise ApiError("An item with this name already exists.")
     os.makedirs(target)
     return target
 
@@ -183,11 +183,11 @@ def mkdir(parent: str, name: str) -> str:
 def rename(path: str, name: str) -> str:
     target = os.path.join(os.path.dirname(path), check_name(name))
     if os.path.normcase(target) != os.path.normcase(path) and os.path.exists(target):
-        raise ApiError("Položka s tímto názvem už existuje.")
+        raise ApiError("An item with this name already exists.")
     try:
         os.rename(path, target)
     except PermissionError:
-        raise ApiError("Soubor nejde přejmenovat – je otevřený v jiném programu?")
+        raise ApiError("Cannot rename the file. Is it open in another app?")
     return target
 
 
@@ -210,22 +210,22 @@ def recycle(paths: list[str]):
     op.fFlags = 0x40 | 0x10 | 0x4 | 0x400  # ALLOWUNDO | NOCONFIRMATION | SILENT | NOERRORUI
     res = ctypes.windll.shell32.SHFileOperationW(ctypes.byref(op))
     if res != 0 or op.fAnyOperationsAborted:
-        raise ApiError("Některé položky nešlo smazat (jsou otevřené v jiném programu?).")
+        raise ApiError("Some items could not be deleted. Are they open in another app?")
 
 
 def paste(paths: list[str], dest: str, mode: str, ctx: Ctx) -> list[str]:
     """Copy or move files into dest. Name clashes get ' (1)' suffixes."""
     if not os.path.isdir(dest):
-        raise ApiError("Cílová složka neexistuje.")
+        raise ApiError("The destination folder does not exist.")
     outs = []
     n = len(paths)
     for i, src in enumerate(paths):
         ctx.check()
         src = os.path.abspath(src)
         name = os.path.basename(src.rstrip("\\/"))
-        ctx.progress(i / n, f"{'Přesouvám' if mode == 'move' else 'Kopíruji'} {name}")
+        ctx.progress(i / n, f"{'Moving' if mode == 'move' else 'Copying'} {name}")
         if os.path.isdir(src) and os.path.commonpath([src, os.path.abspath(dest)]) == src:
-            raise ApiError("Složku nejde vložit sama do sebe.")
+            raise ApiError("A folder cannot be pasted into itself.")
         if mode == "move" and os.path.normcase(os.path.dirname(src)) == os.path.normcase(os.path.abspath(dest)):
             continue
         target = unique_path(os.path.join(dest, name), os.path.isdir(src))

@@ -15,7 +15,7 @@
     });
     let data = {};
     try { data = await res.json(); } catch (_) { /* empty body */ }
-    if (!res.ok) throw new Error(data.error || `Chyba ${res.status}`);
+    if (!res.ok) throw new Error(data.error || `Error ${res.status}`);
     return data;
   }
   const api = { get: (p) => call('GET', p), post: (p, b) => call('POST', p, b || {}) };
@@ -59,12 +59,12 @@
     const units = ['kB', 'MB', 'GB', 'TB'];
     let i = -1;
     do { b /= 1024; i++; } while (b >= 1024 && i < units.length - 1);
-    return `${b.toLocaleString('cs-CZ', { maximumFractionDigits: b < 10 ? 1 : 0 })} ${units[i]}`;
+    return `${b.toLocaleString('en-US', { maximumFractionDigits: b < 10 ? 1 : 0 })} ${units[i]}`;
   }
-  const dateFmt = new Intl.DateTimeFormat('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const dateFmt = new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   const fmtDate = (t) => (t ? dateFmt.format(new Date(t * 1000)) : '');
-  const collator = new Intl.Collator('cs', { numeric: true, sensitivity: 'base' });
-  const plural = (n, one, few, many) => `${n.toLocaleString('cs-CZ')} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
+  const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+  const plural = (n, one, few, many) => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;
   const normPath = (p) => (p || '').replace(/[\\/]+$/, '').toLowerCase();
   const samePath = (a, b) => normPath(a) === normPath(b);
   const baseName = (p) => p.replace(/[\\/]+$/, '').split(/[\\/]/).pop();
@@ -76,9 +76,9 @@
 
   function typeName(it) {
     if (it.drive) return 'Disk';
-    if (it.dir) return 'Složka';
+    if (it.dir) return 'Folder';
     const k = kindOf(it);
-    if (!it.ext) return 'Soubor';
+    if (!it.ext) return 'File';
     const ext = it.ext.toUpperCase();
     return NAMES[k].includes(ext) ? NAMES[k] : `${NAMES[k]} (${ext})`;
   }
@@ -99,7 +99,7 @@
       els.modalRoot.innerHTML = `<div class="modal-backdrop"><div class="modal" role="dialog" aria-modal="true">
         <h3>${esc(title)}</h3>${text ? `<p>${esc(text)}</p>` : ''}
         ${input != null ? `<input class="modal-input" spellcheck="false" autocomplete="off" value="${esc(input)}">` : ''}
-        <div class="modal-btns"><button class="btn ghost" data-r="0">Zrušit</button>
+        <div class="modal-btns"><button class="btn ghost" data-r="0">Cancel</button>
         <button class="btn ${danger ? 'danger' : 'primary'}" data-r="1">${esc(okText)}</button></div></div></div>`;
       const root = els.modalRoot;
       const inp = $('.modal-input', root);
@@ -139,8 +139,8 @@
       const icon = ui({ usb: 'usb', net: 'net', cd: 'cd' }[d.type] || 'disk');
       return btn(d.path, d.name, icon, d.total ? `<span class="usage${used > 0.9 ? ' full' : ''}"><i style="width:${(used * 100).toFixed(1)}%"></i></span>` : '');
     }).join('');
-    els.places.innerHTML = `<div class="places-title">Rychlý přístup</div>${quick}
-      <div class="places-title">Tento počítač</div>${btn('', 'Tento počítač', ui('computer'))}${drives}`;
+    els.places.innerHTML = `<div class="places-title">Quick access</div>${quick}
+      <div class="places-title">This PC</div>${btn('', 'This PC', ui('computer'))}${drives}`;
     highlightPlace();
   }
 
@@ -240,10 +240,10 @@
     if (it.drive) {
       const used = it.size ? 1 - it.free / it.size : 0;
       meta = it.size
-        ? `<span class="usage${used > 0.9 ? ' full' : ''}"><i style="width:${(used * 100).toFixed(1)}%"></i></span><span>${fmtSize(it.free)} volných z ${fmtSize(it.size)}</span>`
+        ? `<span class="usage${used > 0.9 ? ' full' : ''}"><i style="width:${(used * 100).toFixed(1)}%"></i></span><span>${fmtSize(it.free)} free of ${fmtSize(it.size)}</span>`
         : '';
     } else {
-      meta = it.dir ? 'Složka' : fmtSize(it.size);
+      meta = it.dir ? 'Folder' : fmtSize(it.size);
     }
     return `<div class="${cls.join(' ')}" data-i="${i}">
       <div class="icon">${bigIcon(it)}${thumb}</div>
@@ -266,8 +266,8 @@
     }
     if (!state.shown.length) {
       const q = state.query.trim();
-      v.innerHTML = `<div class="empty">${ui(q ? 'search' : 'explorer')}<p>${q ? 'Nic nenalezeno' : 'Složka je prázdná'}</p>
-        ${q ? '' : '<span>Pravým tlačítkem do prázdna můžeš vytvořit složku nebo vložit soubory.</span>'}</div>`;
+      v.innerHTML = `<div class="empty">${ui(q ? 'search' : 'explorer')}<p>${q ? 'No results found' : 'This folder is empty'}</p>
+        ${q ? '' : '<span>Right-click an empty area to create a folder or paste files.</span>'}</div>`;
     } else {
       v.innerHTML = state.shown.map(tileHTML).join('');
     }
@@ -283,11 +283,11 @@
 
   function renderStatus() {
     const total = state.shown.length;
-    els.count.textContent = plural(total, 'položka', 'položky', 'položek');
+    els.count.textContent = plural(total, 'item', 'items', 'items');
     const sel = selectedItems();
     if (sel.length) {
       const size = sel.reduce((s, it) => s + (it.dir ? 0 : it.size), 0);
-      els.sel.textContent = `${plural(sel.length, 'vybraná', 'vybrané', 'vybraných')}${size ? ' · ' + fmtSize(size) : ''}`;
+      els.sel.textContent = `${plural(sel.length, 'selected', 'selected', 'selected')}${size ? ' · ' + fmtSize(size) : ''}`;
     } else {
       els.sel.textContent = '';
     }
@@ -448,7 +448,7 @@
   }
 
   async function renameItem(it) {
-    const name = await modal({ title: 'Přejmenovat', input: it.name, okText: 'Přejmenovat', selectStem: !it.dir });
+    const name = await modal({ title: 'Rename', input: it.name, okText: 'Rename', selectStem: !it.dir });
     if (!name || name === it.name) return;
     try {
       const r = await api.post('/api/rename', { path: it.path, name });
@@ -458,7 +458,7 @@
 
   async function newFolder() {
     if (!state.path) return;
-    const name = await modal({ title: 'Nová složka', input: 'Nová složka', okText: 'Vytvořit' });
+    const name = await modal({ title: 'New folder', input: 'New folder', okText: 'Create' });
     if (!name) return;
     try {
       const r = await api.post('/api/mkdir', { path: state.path, name });
@@ -470,13 +470,13 @@
     if (!items.length) return;
     const n = items.length;
     const ok = await modal({
-      title: n === 1 ? `Přesunout „${items[0].name}“ do koše?` : `Přesunout ${plural(n, 'položku', 'položky', 'položek')} do koše?`,
-      text: 'Smazané položky půjde obnovit z Koše.', okText: 'Přesunout do koše', danger: true,
+      title: n === 1 ? `Move “${items[0].name}” to the Recycle Bin?` : `Move ${plural(n, 'item', 'items', 'items')} to the Recycle Bin?`,
+      text: 'You can restore deleted items from the Recycle Bin.', okText: 'Move to Recycle Bin', danger: true,
     });
     if (!ok) return;
     try {
       await api.post('/api/delete', { paths: items.map((i) => i.path) });
-      toast(n === 1 ? 'Přesunuto do koše' : `${plural(n, 'položka přesunuta', 'položky přesunuty', 'položek přesunuto')} do koše`, 'success');
+      toast(n === 1 ? 'Moved to the Recycle Bin' : `${plural(n, 'item moved', 'items moved', 'items moved')} to the Recycle Bin`, 'success');
     } catch (e) { toast(e.message, 'error'); }
     refresh();
   }
@@ -489,7 +489,7 @@
       if (it) el.classList.toggle('cut', mode === 'cut' && state.clip.set.has(it.path));
     }
     updatePasteBtn();
-    toast(`${mode === 'cut' ? 'Vyjmuto' : 'Zkopírováno'}: ${plural(items.length, 'položka', 'položky', 'položek')} – vlož pomocí Ctrl+V`);
+    toast(`${mode === 'cut' ? 'Cut' : 'Copied'} ${plural(items.length, 'item', 'items', 'items')} – press Ctrl+V to paste`);
   }
 
   async function pasteHere() {
@@ -506,7 +506,7 @@
   function updatePasteBtn() {
     const b = $('#btn-paste');
     b.hidden = !state.clip || !state.path;
-    if (state.clip) b.innerHTML = `${ui('paste')}<span>Vložit (${state.clip.paths.length})</span>`;
+    if (state.clip) b.innerHTML = `${ui('paste')}<span>Paste (${state.clip.paths.length})</span>`;
   }
 
   async function startConvert(paths, target) {
@@ -522,29 +522,29 @@
       const it = items[0];
       const img = tile && tile.querySelector('.icon.has-thumb img');
       const visual = img ? `<img class="rc-thumb" src="${esc(img.src)}" alt="">` : `<div class="rc-icon-big">${bigIcon(it)}</div>`;
-      const meta = it.drive ? 'Disk' : it.dir ? 'Složka' : `${(it.ext || 'soubor').toUpperCase()} · ${fmtSize(it.size)}`;
+      const meta = it.drive ? 'Drive' : it.dir ? 'Folder' : `${(it.ext || 'file').toUpperCase()} · ${fmtSize(it.size)}`;
       return `<div class="rc-file">${visual}<div class="rc-name">${esc(it.name)}</div><div class="rc-meta">${esc(meta)}</div></div>`;
     }
     const size = items.reduce((s, it) => s + (it.dir ? 0 : it.size), 0);
     return `<div class="rc-file multi"><div class="rc-stack">${items.slice(0, 3).map((it) => `<span>${bigIcon(it)}</span>`).join('')}</div>
-      <div class="rc-name">${plural(items.length, 'soubor', 'soubory', 'souborů')}</div><div class="rc-meta">${size ? fmtSize(size) : ''}</div></div>`;
+      <div class="rc-name">${plural(items.length, 'file', 'files', 'files')}</div><div class="rc-meta">${size ? fmtSize(size) : ''}</div></div>`;
   }
 
   function fileActions(items) {
     const single = items.length === 1 ? items[0] : null;
     const acts = [];
-    if (single) acts.push({ icon: ui('open'), title: single.dir ? 'Otevřít složku' : 'Otevřít', desc: single.dir ? '' : 'Ve výchozím programu', onClick: () => openItem(single) });
+    if (single) acts.push({ icon: ui('open'), title: single.dir ? 'Open folder' : 'Open', desc: single.dir ? '' : 'In default app', onClick: () => openItem(single) });
     if (single && single.drive) {
-      acts.push({ icon: ui('explorer'), title: 'Průzkumník', desc: 'Otevřít ve Windows', onClick: () => api.post('/api/explore', { path: single.path }) });
+      acts.push({ icon: ui('explorer'), title: 'File Explorer', desc: 'Open in Windows', onClick: () => api.post('/api/explore', { path: single.path }) });
       return acts;
     }
     if (single) {
-      acts.push({ icon: ui('reveal'), title: 'Ve složce', desc: 'Zobrazit v Průzkumníku', onClick: () => api.post('/api/reveal', { path: single.path }) });
-      acts.push({ icon: ui('rename'), title: 'Přejmenovat', desc: 'F2', onClick: () => renameItem(single) });
+      acts.push({ icon: ui('reveal'), title: 'Show in folder', desc: 'Show in File Explorer', onClick: () => api.post('/api/reveal', { path: single.path }) });
+      acts.push({ icon: ui('rename'), title: 'Rename', desc: 'F2', onClick: () => renameItem(single) });
     }
-    acts.push({ icon: ui('copy'), title: 'Kopírovat', desc: 'Ctrl+C', onClick: () => clipItems(items, 'copy') });
+    acts.push({ icon: ui('copy'), title: 'Copy', desc: 'Ctrl+C', onClick: () => clipItems(items, 'copy') });
     acts.push({ icon: ui('cut'), title: 'Vyjmout', desc: 'Ctrl+X', onClick: () => clipItems(items, 'cut') });
-    acts.push({ icon: ui('trash'), title: 'Smazat', desc: 'Přesunout do koše', danger: true, onClick: () => deleteItems(items) });
+    acts.push({ icon: ui('trash'), title: 'Delete', desc: 'Move to Recycle Bin', danger: true, onClick: () => deleteItems(items) });
     return acts;
   }
 
@@ -563,12 +563,12 @@
       onCenter: single ? () => openItem(single) : null,
     });
     if (single && single.drive) {
-      ring.setItems([], 'Disk nejde převést. Otevři ho a vyber soubory.');
+      ring.setItems([], 'Drives cannot be converted. Open a drive and select files.');
       return;
     }
     try {
       const { targets } = await api.post('/api/targets', { paths: items.map((i) => i.path) });
-      ring.setItems(targets, items.length > 1 ? 'Vybrané soubory nemají žádný společný formát.' : 'Pro tento typ souboru není k dispozici žádný převod.');
+      ring.setItems(targets, items.length > 1 ? 'The selected files have no formats in common.' : 'No conversions are available for this file type.');
     } catch (e) {
       ring.setItems([], e.message);
     }
@@ -577,17 +577,17 @@
   function openBackgroundRing(x, y) {
     const here = !!state.path;
     const items = [];
-    if (here) items.push({ id: 'newfolder', label: 'Nová složka', icon: UI.newFolder, cat: 'action', desc: 'Vytvořit složku (Ctrl+Shift+N)' });
-    if (here && state.clip) items.push({ id: 'paste', label: 'Vložit', icon: UI.paste, cat: 'action', desc: `Vložit ${plural(state.clip.paths.length, 'položku', 'položky', 'položek')} sem` });
-    items.push({ id: 'refresh', label: 'Obnovit', icon: UI.refresh, cat: 'action', desc: 'Načíst složku znovu (F5)' });
-    if (here) items.push({ id: 'explorer', label: 'Průzkumník', icon: UI.explorer, cat: 'action', desc: 'Otevřít tuto složku ve Windows' });
-    if (here && state.shown.length) items.push({ id: 'all', label: 'Vybrat vše', icon: UI.selectAll, cat: 'action', desc: 'Ctrl+A' });
-    items.push({ id: 'view', label: state.view === 'grid' ? 'Seznam' : 'Mřížka', icon: state.view === 'grid' ? UI.list : UI.grid, cat: 'action', desc: 'Přepnout zobrazení' });
-    if (here) items.push({ id: 'hidden', label: state.showHidden ? 'Skrýt' : 'Skryté', icon: state.showHidden ? UI.eyeOff : UI.eye, cat: 'action', desc: state.showHidden ? 'Skrýt skryté soubory' : 'Zobrazit skryté soubory' });
+    if (here) items.push({ id: 'newfolder', label: 'New folder', icon: UI.newFolder, cat: 'action', desc: 'Create folder (Ctrl+Shift+N)' });
+    if (here && state.clip) items.push({ id: 'paste', label: 'Paste', icon: UI.paste, cat: 'action', desc: `Paste ${plural(state.clip.paths.length, 'item', 'items', 'items')} here` });
+    items.push({ id: 'refresh', label: 'Refresh', icon: UI.refresh, cat: 'action', desc: 'Reload folder (F5)' });
+    if (here) items.push({ id: 'explorer', label: 'File Explorer', icon: UI.explorer, cat: 'action', desc: 'Open this folder in Windows' });
+    if (here && state.shown.length) items.push({ id: 'all', label: 'Select all', icon: UI.selectAll, cat: 'action', desc: 'Ctrl+A' });
+    items.push({ id: 'view', label: state.view === 'grid' ? 'List' : 'Grid', icon: state.view === 'grid' ? UI.list : UI.grid, cat: 'action', desc: 'Change view' });
+    if (here) items.push({ id: 'hidden', label: state.showHidden ? 'Hide hidden files' : 'Show hidden files', icon: state.showHidden ? UI.eyeOff : UI.eye, cat: 'action', desc: state.showHidden ? 'Hide hidden files' : 'Show hidden files' });
     const folderName = state.crumbs.length ? state.crumbs[state.crumbs.length - 1].name : '';
     const ring = Radial.open({
       x, y,
-      center: `<div class="rc-file"><div class="rc-icon-big">${state.path ? Icons.folderIcon() : Icons.driveIcon('disk')}</div><div class="rc-name">${esc(folderName)}</div><div class="rc-meta">${plural(state.items.length, 'položka', 'položky', 'položek')}</div></div>`,
+      center: `<div class="rc-file"><div class="rc-icon-big">${state.path ? Icons.folderIcon() : Icons.driveIcon('disk')}</div><div class="rc-name">${esc(folderName)}</div><div class="rc-meta">${plural(state.items.length, 'item', 'items', 'items')}</div></div>`,
       onPick: (it) => {
         if (it.id === 'newfolder') newFolder();
         else if (it.id === 'paste') pasteHere();
@@ -712,10 +712,10 @@
         el.dataset.status = j.status;
         const btn = (act, icon, title) => `<button class="job-btn" data-act="${act}" title="${title}">${ui(icon)}</button>`;
         let acts = '';
-        if (j.status === 'queued' || j.status === 'running') acts = btn('cancel', 'close', 'Zrušit');
+        if (j.status === 'queued' || j.status === 'running') acts = btn('cancel', 'close', 'Cancel');
         else if (j.status === 'done') {
-          acts = (j.cat === 'action' ? btn('goto', 'reveal', 'Přejít do složky') : btn('open', 'open', 'Otevřít výsledek') + btn('goto', 'reveal', 'Ukázat výsledek ve složce')) + btn('close', 'check', 'Zavřít');
-        } else acts = btn('close', 'close', 'Zavřít');
+          acts = (j.cat === 'action' ? btn('goto', 'reveal', 'Go to folder') : btn('open', 'open', 'Open result') + btn('goto', 'reveal', 'Show result in folder')) + btn('close', 'check', 'Close');
+        } else acts = btn('close', 'close', 'Close');
         el.querySelector('.job-actions').innerHTML = acts;
       }
       const bar = el.querySelector('.job-bar');
@@ -730,7 +730,7 @@
       if (j.status === 'done') {
         msg = j.outputs.length ? `Hotovo → ${baseName(j.outputs[0])}${j.outputs.length > 1 ? ` (+${j.outputs.length - 1})` : ''}` : 'Hotovo';
       }
-      if (j.status === 'error') msg = j.error || 'Převod se nepovedl';
+      if (j.status === 'error') msg = j.error || 'Conversion failed';
       const m = el.querySelector('.job-msg');
       if (m.textContent !== msg) { m.textContent = msg; m.title = msg; }
     },
@@ -805,7 +805,7 @@
     $('#btn-up').innerHTML = ui('up');
     $('#btn-refresh').innerHTML = ui('refresh');
     $('#search-ico').innerHTML = ui('search');
-    $('#btn-newfolder').innerHTML = `${ui('newFolder')}<span>Nová složka</span>`;
+    $('#btn-newfolder').innerHTML = `${ui('newFolder')}<span>New folder</span>`;
     $('#btn-grid').innerHTML = ui('grid');
     $('#btn-list').innerHTML = ui('list');
     $('#btn-hidden').innerHTML = ui(state.showHidden ? 'eye' : 'eyeOff');

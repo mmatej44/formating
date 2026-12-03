@@ -47,14 +47,14 @@ class App:
         paths = [p for p in body.get("paths", []) if os.path.exists(p)]
         target = registry.TARGETS.get(body.get("target", ""))
         if not paths or not target:
-            raise ApiError("Neplatný požadavek.")
+            raise ApiError("Invalid request.")
         allowed = {t["id"] for t in registry.targets_for(paths)}
         if target.id not in allowed:
-            raise ApiError("Tento převod není pro vybrané soubory dostupný.")
+            raise ApiError("This conversion is not available for the selected files.")
         ids = []
         if target.multi:
             n = len(paths)
-            title = f"{n} soubory" if 2 <= n <= 4 else f"{n} souborů"
+            title = f"{n} files"
             job = self.jobs.submit(title, target.label, target.cat, lambda ctx, t=target: t.fn(paths, ctx), paths[0])
             ids.append(job.id)
         else:
@@ -105,10 +105,10 @@ class App:
         paths = [p for p in body.get("paths", []) if os.path.exists(p)]
         dest, mode = body.get("dest", ""), body.get("mode", "copy")
         if not paths or not os.path.isdir(dest):
-            raise ApiError("Není co vložit.")
-        label = "Přesun" if mode == "move" else "Kopie"
+            raise ApiError("Nothing to paste.")
+        label = "Move" if mode == "move" else "Copy"
         n = len(paths)
-        title = os.path.basename(paths[0].rstrip("\\/")) if n == 1 else (f"{n} položky" if n <= 4 else f"{n} položek")
+        title = os.path.basename(paths[0].rstrip("\\/")) if n == 1 else f"{n} items"
         job = self.jobs.submit(title, label, "action", lambda ctx: files.paste(paths, dest, mode, ctx), dest)
         return {"jobs": [job.id]}
 
@@ -211,9 +211,9 @@ class Handler(BaseHTTPRequestHandler):
         except (ApiError, ConvertError) as e:
             self._json(400, {"error": str(e)})
         except (KeyError, ValueError, TypeError) as e:
-            self._json(400, {"error": f"Neplatný požadavek ({e})"})
+            self._json(400, {"error": f"Invalid request ({e})"})
         except PermissionError:
-            self._json(400, {"error": "Přístup odepřen."})
+            self._json(400, {"error": "Access denied."})
         except OSError as e:
             self._json(400, {"error": e.strerror or str(e)})
         except Exception as e:

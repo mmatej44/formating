@@ -49,7 +49,7 @@ def read_xlsx(src: str) -> list[Sheet]:
     try:
         wb = openpyxl.load_workbook(src, read_only=True, data_only=True)
     except Exception as e:
-        raise ConvertError(f"Sešit nejde otevřít: {e}") from e
+        raise ConvertError(f"Cannot open spreadsheet: {e}") from e
     sheets = []
     for ws in wb.worksheets:
         rows = [[_plain(v) for v in row] for row in ws.iter_rows(values_only=True)]
@@ -61,7 +61,7 @@ def read_xlsx(src: str) -> list[Sheet]:
             sheets.append((ws.title, rows))
     wb.close()
     if not sheets:
-        raise ConvertError("Sešit je prázdný.")
+        raise ConvertError("The spreadsheet is empty.")
     return sheets
 
 
@@ -82,12 +82,12 @@ def read_json_table(src: str) -> list[list]:
     try:
         data = json.loads(read_text(src))
     except json.JSONDecodeError as e:
-        raise ConvertError(f"Neplatný JSON: {e}") from e
+        raise ConvertError(f"Invalid JSON: {e}") from e
     if isinstance(data, dict):
         lists = [v for v in data.values() if isinstance(v, list)]
         data = lists[0] if len(data) == 1 and lists else [data]
     if not isinstance(data, list) or not data:
-        raise ConvertError("JSON musí obsahovat seznam záznamů.")
+        raise ConvertError("JSON must contain a list of records.")
     records = [_flatten(x) if isinstance(x, dict) else {"hodnota": x} for x in data]
     header: list[str] = []
     for r in records:
@@ -106,7 +106,7 @@ def read_table(src: str) -> list[Sheet]:
         return read_xlsx(src)
     if ext == "json":
         return [(name, read_json_table(src))]
-    raise ConvertError("Nepodporovaný zdroj dat.")
+    raise ConvertError("Unsupported data source.")
 
 
 # ------------------------------------------------------------ writing ----
@@ -178,7 +178,7 @@ def _write_xlsx(sheets: list[Sheet], dst: str, decimal_comma: bool):
 
 def _table_html(rows: list[list]) -> str:
     if not rows:
-        return "<p>(prázdné)</p>"
+        return "<p>(empty)</p>"
     head = "".join(f"<th>{htmlmod.escape(str(v))}</th>" for v in rows[0])
     body = "\n".join("<tr>" + "".join(f"<td>{htmlmod.escape(str(v))}</td>" for v in r) + "</tr>" for r in rows[1:])
     return f"<table><thead><tr>{head}</tr></thead><tbody>\n{body}\n</tbody></table>"
@@ -193,7 +193,7 @@ def _write_csv(rows: list[list], dst: str, delim: str = ","):
 
 
 def data_convert(src: str, ctx: Ctx, fmt: str) -> list[str]:
-    ctx.progress(None, "Čtu data")
+    ctx.progress(None, "Reading data")
     sheets = read_table(src)
     decimal_comma = norm_ext(src) in ("csv", "tsv") and read_csv(src)[1] == ";"
     ctx.check()
@@ -235,4 +235,4 @@ def data_convert(src: str, ctx: Ctx, fmt: str) -> list[str]:
             _write_csv(rows, os.path.join(folder, f"{safe_filename(name)}.{fmt}"), delim)
         return [folder]
 
-    raise ConvertError(f"Nepodporovaný formát: {fmt}")
+    raise ConvertError(f"Unsupported format: {fmt}")

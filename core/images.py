@@ -81,7 +81,7 @@ def save_still(im: Image.Image, dst: str, fmt: str):
     elif fmt == "pdf":
         flatten(im).save(dst, "PDF", resolution=150)
     else:
-        raise ConvertError(f"Nepodporovaný formát: {fmt}")
+        raise ConvertError(f"Unsupported format: {fmt}")
 
 
 def _frames(im: Image.Image):
@@ -94,16 +94,16 @@ def _frames(im: Image.Image):
 
 
 def convert_image(src: str, ctx: Ctx, fmt: str) -> list[str]:
-    ctx.progress(None, "Načítám obrázek")
+    ctx.progress(None, "Loading image")
     try:
         im = Image.open(src)
     except Exception as e:
-        raise ConvertError("Obrázek nejde otevřít – soubor je poškozený nebo to není podporovaný obrázek.") from e
+        raise ConvertError("Cannot open image. The file may be corrupted or use an unsupported format.") from e
     dst = ctx.out_file(src, fmt)
     n_frames = getattr(im, "n_frames", 1)
     with im:
         if n_frames > 1 and fmt in ("gif", "webp"):  # keep the animation
-            ctx.progress(None, "Převádím animaci")
+            ctx.progress(None, "Converting animation")
             frames, durations = _frames(im)
             kw = dict(save_all=True, append_images=frames[1:], duration=durations,
                       loop=im.info.get("loop", 0))
@@ -123,7 +123,7 @@ def convert_image(src: str, ctx: Ctx, fmt: str) -> list[str]:
             im.seek(0)
             im.load()
             still = ImageOps.exif_transpose(im) or im
-            ctx.progress(None, f"Ukládám {fmt.upper()}")
+            ctx.progress(None, f"Saving {fmt.upper()}")
             save_still(still, dst, fmt)
     return [dst]
 

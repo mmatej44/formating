@@ -1,86 +1,79 @@
-# Formats – správce souborů s kruhovým převodem
+# Formats – file manager with a radial conversion menu
 
-Správce souborů pro Windows. Když na soubor klikneš **pravým tlačítkem**, kolem souboru se rozbalí kruh
-se všemi formáty, do kterých ho jde převést. Formáty jsou seskupené podle typu (Video, Zvuk, Obrázek,
-Dokument, Data, Archiv).
+Formats is a file manager for Windows. Right-click a file to open a ring of formats you can convert it to. Formats are grouped by type: video, audio, images, documents, data, and archives.
 
-## Spuštění
+## Getting started
 
-1. **ZIP nejdřív rozbal** (pravé tlačítko → *Extrahovat vše…*). Spuštění přímo ze ZIPu nefunguje.
-2. Ve složce dvakrát klikni na **`start.bat`**.
-   - Pokud Windows ukáže modré okno „Systém Windows ochránil váš počítač“, klikni na
-     *Další informace* → *Přesto spustit*. Je to jen proto, že soubor přišel z internetu.
-3. Při **prvním spuštění** se aplikace sama připraví (je potřeba internet, asi 70 MB, pár minut):
-   - když na počítači není Python, nabídne jeho instalaci – stačí napsat `A` a Enter,
-   - pak stáhne potřebné knihovny (Pillow, PyMuPDF, ffmpeg…).
-4. Aplikace se otevře ve vlastním okně (přes Chrome nebo Edge). Zavřením okna se ukončí.
+1. **Extract the ZIP file first** (right-click → *Extract All…*). The app cannot run directly from a ZIP file.
+2. Double-click **`start.bat`** in the extracted folder.
+   - If Windows displays “Windows protected your PC,” click *More info* → *Run anyway*. This message appears because the file was downloaded from the internet.
+3. On the **first launch**, the app sets itself up. An internet connection is required; it downloads about 70 MB and may take a few minutes:
+   - If Python is not installed, the app offers to install it. Type `Y` and press Enter to continue.
+   - The app then downloads the required libraries, including Pillow, PyMuPDF, and ffmpeg.
+4. The app opens in its own window using Chrome or Edge. Closing the window exits the app.
 
-Další spuštění už jsou rychlá. Pro zástupce na ploše spusť **`Vytvorit zastupce na plose.bat`**.
+Later launches are faster. To create a desktop shortcut, run **`Create desktop shortcut.bat`**.
 
-Když se něco pokazí, smaž ve složce aplikace složku `.venv` a spusť `start.bat` znovu.
+If something goes wrong, delete the `.venv` folder from the app directory and run `start.bat` again.
 
-## Ovládání
+## Using the app
 
-- **Pravé tlačítko na souboru** → kruh s formáty. Stačí ukázat myší *směrem* k formátu (nemusíš ho
-  trefit přesně) a kliknout. Uprostřed kruhu se ukáže, co převod udělá.
-- Pod kruhem jsou rychlé akce: otevřít, ukázat ve složce, přejmenovat, kopírovat, vyjmout, smazat.
-- Klik doprostřed kruhu soubor otevře.
-- Výsledek se uloží **vedle původního souboru** a nic se nepřepíše (`video.mp3`, `video (1).mp3`, …).
-  Průběh vidíš vpravo dole a převod můžeš zrušit.
-- **Víc souborů najednou:** Ctrl/Shift + klik nebo tažení myší v prázdném místě, pak pravé tlačítko.
-  Nabídnou se formáty společné všem vybraným souborům. Obrázky a PDF jde **spojit do jednoho PDF**.
-- **Pravé tlačítko do prázdna** → nová složka, vložit, obnovit, otevřít v Průzkumníku…
-- V kruhu funguje i klávesnice: šipky, Enter, Esc nebo první písmeno formátu.
+- **Right-click a file** to open the radial format menu. Point roughly toward a format and click; you do not need to aim precisely. The center of the ring explains what the conversion will do.
+- Quick actions below the ring let you open, show, rename, copy, cut, or delete files.
+- Click the center of the ring to open the file.
+- Converted files are saved **beside the original**. Existing files are never overwritten (`video.mp3`, `video (1).mp3`, and so on). Progress appears in the lower-right corner, where you can also cancel a conversion.
+- **Select multiple files** with Ctrl/Shift-click or by dragging in an empty area, then right-click. The menu shows formats supported by every selected file. Images and PDFs can be **combined into one PDF**.
+- **Right-click an empty area** to create a folder, paste, refresh, or open the folder in File Explorer.
+- The radial menu also supports the keyboard: use the arrow keys, Enter, Esc, or the first letter of a format.
 
-## Co jde převést
+## Supported conversions
 
-| Soubor | Převody |
+| File type | Conversions |
 |---|---|
-| **Video** (mp4, mkv, avi, mov, webm, wmv, …) | MP4, MKV, WEBM, MOV, AVI, WMV, GIF animace, zmenšené MP4 (720p), video bez zvuku · **jen zvuk**: MP3, M4A, WAV, FLAC, OGG, OPUS · snímek JPG, snímky PNG (1 za sekundu) |
-| **Zvuk** (mp3, wav, flac, ogg, m4a, opus, wma, …) | MP3, M4A, WAV, FLAC, OGG, OPUS, WMA, AIFF, obrázek zvukové vlny (PNG) |
-| **Obrázky** (jpg, png, webp, gif, bmp, tiff, heic, avif, ico, …) | PNG, JPG, WEBP, AVIF, GIF, BMP, TIFF, ICO, PDF · GIF navíc na MP4/WEBM |
+| **Video** (mp4, mkv, avi, mov, webm, wmv, …) | MP4, MKV, WEBM, MOV, AVI, WMV, animated GIF, smaller 720p MP4, mute video · **audio only**: MP3, M4A, WAV, FLAC, OGG, OPUS · JPG frame, PNG frames (1 per second) |
+| **Audio** (mp3, wav, flac, ogg, m4a, opus, wma, …) | MP3, M4A, WAV, FLAC, OGG, OPUS, WMA, AIFF, waveform image (PNG) |
+| **Images** (jpg, png, webp, gif, bmp, tiff, heic, avif, ico, …) | PNG, JPG, WEBP, AVIF, GIF, BMP, TIFF, ICO, PDF · GIF can also be converted to MP4/WEBM |
 | **SVG** | PNG, JPG, WEBP, ICO, PDF |
-| **PDF** | PNG / JPG / WEBP (každá stránka), TXT, HTML, DOCX (přes Word) |
+| **PDF** | PNG / JPG / WEBP (each page), TXT, HTML, DOCX (using Word) |
 | **Word** (docx, doc, rtf, odt) | PDF, HTML, Markdown, TXT, ODT, RTF, DOCX |
 | **Text / Markdown / HTML** | PDF, DOCX, HTML, TXT, MD |
-| **Tabulky** (xlsx, xls, ods, csv, tsv, json) | XLSX, CSV, TSV, JSON, HTML, PDF (přes Excel), ODS |
-| **Prezentace** (pptx, ppt, odp) | PDF, PNG (každý snímek), PPTX – přes PowerPoint |
-| **E-knihy** (epub, xps, fb2, mobi, cbz) | PDF, TXT, HTML, PNG |
-| **Složka** | ZIP |
-| **Archiv** (zip, tar, tar.gz, …) | rozbalit |
+| **Spreadsheets** (xlsx, xls, ods, csv, tsv, json) | XLSX, CSV, TSV, JSON, HTML, PDF (using Excel), ODS |
+| **Presentations** (pptx, ppt, odp) | PDF, PNG (each slide), PPTX using PowerPoint |
+| **E-books** (epub, xps, fb2, mobi, cbz) | PDF, TXT, HTML, PNG |
+| **Folders** | ZIP |
+| **Archives** (zip, tar, tar.gz, …) | Extract |
 
-Převody přes Word, Excel a PowerPoint používají nainstalovaný Microsoft Office. Pokud Office není,
-tyto možnosti se v kruhu nezobrazí. DOCX → PDF pak funguje i bez Wordu, jen jednodušeji.
+Conversions that use Word, Excel, or PowerPoint require Microsoft Office to be installed; those options are hidden when Office is unavailable. DOCX to PDF also works without Word, with simpler formatting.
 
-## Klávesové zkratky
+## Keyboard shortcuts
 
-| Klávesa | Akce |
+| Key | Action |
 |---|---|
-| Enter / dvojklik | otevřít |
-| Backspace, Alt+↑ | o složku výš |
-| Alt+← / Alt+→ | zpět / vpřed |
-| F2 | přejmenovat |
-| Delete | přesunout do koše |
-| Ctrl+C / Ctrl+X / Ctrl+V | kopírovat / vyjmout / vložit |
-| Ctrl+A | vybrat vše |
-| Ctrl+Shift+N | nová složka |
-| Ctrl+L | napsat cestu |
-| Ctrl+F | hledat ve složce |
-| F5 | obnovit |
-| Shift+F10 / klávesa Menu | kruh s převody pro vybraný soubor |
+| Enter / double-click | Open |
+| Backspace, Alt+↑ | Go up one folder |
+| Alt+← / Alt+→ | Back / forward |
+| F2 | Rename |
+| Delete | Move to Recycle Bin |
+| Ctrl+C / Ctrl+X / Ctrl+V | Copy / cut / paste |
+| Ctrl+A | Select all |
+| Ctrl+Shift+N | New folder |
+| Ctrl+L | Enter a path |
+| Ctrl+F | Search this folder |
+| F5 | Refresh |
+| Shift+F10 / Menu key | Open the conversion menu for the selected file |
 
-## Jak je to postavené
+## Project structure
 
-- `main.py` – spustí lokální server a otevře okno aplikace.
-- `core/` – Python backend:
-  - `server.py` – HTTP server jen na `127.0.0.1`, chráněný náhodným tokenem,
-  - `registry.py` – který formát jde převést na který,
-  - `images.py`, `media.py` (ffmpeg), `docs.py`, `data.py`, `office.py`, `archive.py` – samotné převody,
-  - `jobs.py` – fronta převodů na pozadí, `files.py` – práce se soubory a náhledy.
-- `web/` – rozhraní (HTML, CSS, JavaScript bez frameworku); kruhové menu je v `web/radial.js`.
+- `main.py` starts the local server and opens the app window.
+- `core/` contains the Python backend:
+  - `server.py` serves HTTP on `127.0.0.1` and uses a random token for protection.
+  - `registry.py` defines available format conversions.
+  - `images.py`, `media.py` (ffmpeg), `docs.py`, `data.py`, `office.py`, and `archive.py` handle conversions.
+  - `jobs.py` manages the background conversion queue; `files.py` handles files and previews.
+- `web/` contains the frontend (HTML, CSS, and vanilla JavaScript). The radial menu is in `web/radial.js`.
 
-Užitečné:
+Useful notes:
 
-- `python main.py --no-window` spustí jen server a vypíše adresu.
-- Log a mezipaměť náhledů: `%LOCALAPPDATA%\FormatsApp\`.
-- Smazané soubory jdou do Koše, odkud je můžeš obnovit.
+- `python main.py --no-window` starts only the server and prints its address.
+- Logs and the preview cache are stored in `%LOCALAPPDATA%\FormatsApp\`.
+- Deleted files are moved to the Recycle Bin, where they can be restored.

@@ -37,14 +37,14 @@ def _t(id, label, cat, desc, fn, sub="", multi=False):
 
 IMAGE_IN = {"jpg", "png", "webp", "gif", "bmp", "tiff", "ico", "heic", "avif", "tga", "ppm", "pcx", "jp2", "dib"}
 IMAGE_OUT = [
-    ("png", "Bezztrátový obrázek, zachová průhlednost"),
-    ("jpg", "Menší soubor, ideální pro fotky"),
-    ("webp", "Moderní webový formát s malou velikostí"),
-    ("avif", "Nejúspornější moderní formát obrázků"),
-    ("gif", "Obrázek pro web, zachová animaci"),
-    ("bmp", "Nekomprimovaná bitmapa"),
-    ("tiff", "Pro tisk a archivaci"),
-    ("ico", "Ikona pro Windows (16–256 px)"),
+    ("png", "Lossless image that preserves transparency"),
+    ("jpg", "Smaller file, ideal for photos"),
+    ("webp", "Modern web format with small file sizes"),
+    ("avif", "Highly efficient modern image format"),
+    ("gif", "Web image format that preserves animation"),
+    ("bmp", "Uncompressed bitmap"),
+    ("tiff", "For printing and archiving"),
+    ("ico", "Windows icon (16–256 px)"),
 ]
 if not images.AVIF:
     IMAGE_OUT = [x for x in IMAGE_OUT if x[0] != "avif"]
@@ -52,87 +52,87 @@ if not images.AVIF:
 EBOOK_IN = {"epub", "xps", "oxps", "fb2", "mobi", "cbz"}
 AUDIO_IN = {"mp3", "wav", "ogg", "flac", "aac", "m4a", "opus", "wma", "aiff", "amr", "ac3", "mka", "caf"}
 AUDIO_OUT = [
-    ("mp3", "Nejrozšířenější zvukový formát"),
-    ("m4a", "AAC zvuk – Apple, telefony"),
-    ("wav", "Nekomprimovaný zvuk"),
-    ("flac", "Bezztrátově komprimovaný zvuk"),
-    ("ogg", "Otevřený formát Ogg Vorbis"),
-    ("opus", "Moderní úsporný zvuk"),
+    ("mp3", "The most widely supported audio format"),
+    ("m4a", "AAC audio – Apple devices and phones"),
+    ("wav", "Uncompressed audio"),
+    ("flac", "Losslessly compressed audio"),
+    ("ogg", "Open Ogg Vorbis format"),
+    ("opus", "Modern, efficient audio format"),
     ("wma", "Windows Media Audio"),
-    ("aiff", "Nekomprimovaný zvuk (Apple)"),
+    ("aiff", "Uncompressed audio (Apple)"),
 ]
 VIDEO_IN = {"mp4", "mkv", "avi", "mov", "webm", "wmv", "flv", "m4v", "mpg", "3gp", "ts", "mts", "m2ts",
             "ogv", "vob", "f4v", "asf"}
 VIDEO_OUT = [
-    ("mp4", "Nejkompatibilnější video (H.264)"),
-    ("mkv", "Matroska – zachová všechny stopy"),
-    ("webm", "Video pro web (VP9)"),
-    ("mov", "Video pro Apple / QuickTime"),
-    ("avi", "Starší formát (Xvid)"),
+    ("mp4", "Most widely compatible video (H.264)"),
+    ("mkv", "Matroska – preserves all streams"),
+    ("webm", "Web video (VP9)"),
+    ("mov", "Apple / QuickTime video"),
+    ("avi", "Legacy format (Xvid)"),
     ("wmv", "Windows Media Video"),
 ]
 ARCHIVE_IN = {"zip", "tar", "tar.gz", "tar.bz2", "tar.xz"}
 
 for f, d in IMAGE_OUT:
     _t(f"img:{f}", f.upper(), "image", d, partial(images.convert_image, fmt=f))
-_t("img:pdf", "PDF", "document", "Obrázek jako PDF dokument", partial(images.convert_image, fmt="pdf"))
+_t("img:pdf", "PDF", "document", "Image as a PDF document", partial(images.convert_image, fmt="pdf"))
 
 for f in ("png", "jpg", "webp", "ico"):
-    _t(f"svg:{f}", f.upper(), "image", f"Vykreslit vektor do {f.upper()}", partial(images.convert_svg, fmt=f))
-_t("svg:pdf", "PDF", "document", "Vektorová grafika jako PDF", partial(images.convert_svg, fmt="pdf"))
+    _t(f"svg:{f}", f.upper(), "image", f"Render vector as {f.upper()}", partial(images.convert_svg, fmt=f))
+_t("svg:pdf", "PDF", "document", "Vector graphic as PDF", partial(images.convert_svg, fmt="pdf"))
 
 for f in ("png", "jpg", "webp"):
-    _t(f"doc:{f}", f.upper(), "image", f"Každou stránku uložit jako {f.upper()}",
-       partial(docs.doc_to_images, fmt=f), sub="stránky")
-_t("doc:txt", "TXT", "document", "Vytáhnout prostý text", partial(docs.doc_to_text, fmt="txt"))
-_t("doc:html", "HTML", "document", "Webová stránka se zachovaným vzhledem", partial(docs.doc_to_text, fmt="html"))
-_t("doc:pdf", "PDF", "document", "Převést na PDF dokument", docs.doc_to_pdf)
+    _t(f"doc:{f}", f.upper(), "image", f"Save each page as {f.upper()}",
+       partial(docs.doc_to_images, fmt=f), sub="pages")
+_t("doc:txt", "TXT", "document", "Extract plain text", partial(docs.doc_to_text, fmt="txt"))
+_t("doc:html", "HTML", "document", "Web page with layout preserved", partial(docs.doc_to_text, fmt="html"))
+_t("doc:pdf", "PDF", "document", "Convert to PDF document", docs.doc_to_pdf)
 
-for f, d in (("pdf", "PDF dokument"), ("html", "Webová stránka"), ("md", "Markdown"), ("txt", "Prostý text")):
+for f, d in (("pdf", "PDF document"), ("html", "Web page"), ("md", "Markdown"), ("txt", "Plain text")):
     _t(f"docx:{f}", f.upper(), "document", d, partial(docs.docx_convert, fmt=f))
 
-for f, d in (("pdf", "PDF přes Microsoft Word (věrný vzhled)"), ("docx", "Dokument Word (DOCX)"),
+for f, d in (("pdf", "PDF using Microsoft Word (preserves layout)"), ("docx", "Word document (DOCX)"),
              ("odt", "OpenDocument (LibreOffice)"), ("rtf", "Rich Text Format"),
-             ("txt", "Prostý text"), ("html", "Webová stránka")):
+             ("txt", "Plain text"), ("html", "Web page")):
     _t(f"word:{f}", f.upper(), "document", d, partial(office.word_convert, fmt=f),
        sub="Word" if f == "docx" else "")
 
-for f, d in (("pdf", "PDF dokument"), ("html", "Webová stránka"), ("docx", "Dokument Word"),
-             ("txt", "Prostý text bez formátování"), ("md", "Markdown")):
+for f, d in (("pdf", "PDF document"), ("html", "Web page"), ("docx", "Word document"),
+             ("txt", "Plain text without formatting"), ("md", "Markdown")):
     _t(f"txt:{f}", f.upper(), "document", d, partial(docs.text_convert, fmt=f))
 
-for f, d in (("xlsx", "Tabulka Excel"), ("csv", "Tabulka oddělená čárkami"), ("tsv", "Tabulka oddělená tabulátory"),
-             ("json", "Seznam záznamů v JSON"), ("html", "Tabulka jako webová stránka")):
+for f, d in (("xlsx", "Excel spreadsheet"), ("csv", "Comma-separated values"), ("tsv", "Tab-separated values"),
+             ("json", "List of records in JSON"), ("html", "Spreadsheet as a web page")):
     _t(f"data:{f}", f.upper(), "data", d, partial(data.data_convert, fmt=f))
 
-for f, d in (("pdf", "PDF přes Microsoft Excel"), ("xlsx", "Moderní sešit Excel"),
-             ("csv", "List jako CSV (UTF-8)"), ("ods", "OpenDocument tabulka")):
+for f, d in (("pdf", "PDF using Microsoft Excel"), ("xlsx", "Modern Excel workbook"),
+             ("csv", "Sheet as CSV (UTF-8)"), ("ods", "OpenDocument spreadsheet")):
     _t(f"excel:{f}", f.upper(), "document" if f == "pdf" else "data", d, partial(office.excel_convert, fmt=f))
 
-_t("ppt:pdf", "PDF", "document", "Prezentace jako PDF", partial(office.powerpoint_convert, fmt="pdf"))
-_t("ppt:pptx", "PPTX", "document", "Moderní prezentace PowerPoint", partial(office.powerpoint_convert, fmt="pptx"))
-_t("ppt:png", "PNG", "image", "Každý snímek jako obrázek (1920 px)",
-   partial(office.powerpoint_convert, fmt="png"), sub="snímky")
+_t("ppt:pdf", "PDF", "document", "Presentation as PDF", partial(office.powerpoint_convert, fmt="pdf"))
+_t("ppt:pptx", "PPTX", "document", "Modern PowerPoint presentation", partial(office.powerpoint_convert, fmt="pptx"))
+_t("ppt:png", "PNG", "image", "Each slide as an image (1920 px)",
+   partial(office.powerpoint_convert, fmt="png"), sub="slides")
 
 for f, d in AUDIO_OUT:
     _t(f"aud:{f}", f.upper(), "audio", d, partial(media.convert_audio, fmt=f))
-    _t(f"vaud:{f}", f.upper(), "audio", f"Extrahovat zvuk z videa do {f.upper()}",
+    _t(f"vaud:{f}", f.upper(), "audio", f"Extract audio from video as {f.upper()}",
        partial(media.convert_audio, fmt=f, from_video=True))
-_t("aud:wave", "PNG", "image", "Obrázek zvukové vlny", media.audio_waveform, sub="vlna")
+_t("aud:wave", "PNG", "image", "Audio waveform image", media.audio_waveform, sub="waveform")
 
 for f, d in VIDEO_OUT:
     _t(f"vid:{f}", f.upper(), "video", d, partial(media.convert_video, fmt=f))
-_t("vid:gif", "GIF", "video", f"Animovaný GIF (prvních {media.GIF_MAX_SECONDS} s, 480 px)", media.video_to_gif,
-   sub="animace")
-_t("vid:small", "MP4", "video", "Zmenšit video na 720p – menší soubor", media.video_small, sub="menší")
-_t("vid:mute", "VIDEO", "video", "Odstranit zvukovou stopu (bez ztráty kvality)", media.video_mute, sub="bez zvuku")
-_t("vimg:jpg", "JPG", "image", "Uložit jeden snímek z videa", media.video_frame, sub="snímek")
-_t("vimg:png", "PNG", "image", "Snímky z videa – 1 za sekundu (max. 300)", media.video_frames, sub="snímky")
+_t("vid:gif", "GIF", "video", f"Animated GIF (first {media.GIF_MAX_SECONDS} s, 480 px)", media.video_to_gif,
+   sub="animation")
+_t("vid:small", "MP4", "video", "Resize video to 720p for a smaller file", media.video_small, sub="smaller")
+_t("vid:mute", "VIDEO", "video", "Remove audio stream (without quality loss)", media.video_mute, sub="mute")
+_t("vimg:jpg", "JPG", "image", "Save a single frame from the video", media.video_frame, sub="frame")
+_t("vimg:png", "PNG", "image", "Video frames – 1 per second (max. 300)", media.video_frames, sub="frames")
 
-_t("arc:zip", "ZIP", "archive", "Zabalit složku do ZIP archivu", archive.zip_folder)
-_t("arc:extract", "Rozbalit", "archive", "Rozbalit archiv do nové složky", archive.extract)
+_t("arc:zip", "ZIP", "archive", "Compress folder into a ZIP archive", archive.zip_folder)
+_t("arc:extract", "Extract", "archive", "Extract archive into a new folder", archive.extract)
 
-_t("merge:pdf", "PDF", "document", "Spojit vybrané soubory do jednoho PDF", docs.merge_to_pdf, sub="spojit",
+_t("merge:pdf", "PDF", "document", "Combine selected files into one PDF", docs.merge_to_pdf, sub="combine",
    multi=True)
 
 MERGEABLE = IMAGE_IN | EBOOK_IN | {"pdf", "svg"}
