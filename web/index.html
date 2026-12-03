@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="cs" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formats</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css">
+<script>window.APP_TOKEN = "__TOKEN__";</script>
+</head>
+<body>
+<div id="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark" id="brand-mark"></span>
+      <span class="brand-name">Formats</span>
+    </div>
+    <nav id="places" aria-label="Místa"></nav>
+  </aside>
+
+  <main class="main">
+    <header class="toolbar">
+      <div class="nav-btns">
+        <button class="icon-btn" id="btn-back" title="Zpět (Alt+←)"></button>
+        <button class="icon-btn" id="btn-forward" title="Vpřed (Alt+→)"></button>
+        <button class="icon-btn" id="btn-up" title="O úroveň výš (Backspace)"></button>
+        <button class="icon-btn" id="btn-refresh" title="Obnovit (F5)"></button>
+      </div>
+      <div class="address" id="address">
+        <div class="crumbs" id="crumbs"></div>
+        <input class="address-input" id="address-input" spellcheck="false" autocomplete="off">
+      </div>
+      <label class="search">
+        <span class="search-ico" id="search-ico"></span>
+        <input id="search" placeholder="Hledat ve složce" spellcheck="false" autocomplete="off">
+      </label>
+    </header>
+
+    <div class="subbar">
+      <button class="pill-btn" id="btn-newfolder"></button>
+      <button class="pill-btn" id="btn-paste" hidden></button>
+      <div class="spacer"></div>
+      <label class="sort">
+        <select id="sort" title="Řazení">
+          <option value="name">Název</option>
+          <option value="mtime">Datum změny</option>
+          <option value="type">Typ</option>
+          <option value="size">Velikost</option>
+        </select>
+        <button class="icon-btn small" id="btn-sortdir" title="Obrátit řazení"></button>
+      </label>
+      <div class="seg-toggle" role="group" aria-label="Zobrazení">
+        <button class="icon-btn small" id="btn-grid" title="Mřížka"></button>
+        <button class="icon-btn small" id="btn-list" title="Seznam"></button>
+      </div>
+      <button class="icon-btn small" id="btn-hidden" title="Zobrazit skryté soubory"></button>
+      <button class="icon-btn small" id="btn-theme" title="Světlý / tmavý vzhled"></button>
+    </div>
+
+    <div class="list-head" id="list-head">
+      <span class="lh-name" data-sort="name">Název</span>
+      <span class="lh-date" data-sort="mtime">Změněno</span>
+      <span class="lh-type" data-sort="type">Typ</span>
+      <span class="lh-size" data-sort="size">Velikost</span>
+    </div>
+    <section id="view" class="view grid" tabindex="0" aria-label="Soubory"></section>
+
+    <footer class="statusbar">
+      <span id="status-count"></span>
+      <span id="status-sel"></span>
+      <span class="spacer"></span>
+      <span class="hint"><kbd>pravé tlačítko</kbd> na souboru = převést do jiného formátu</span>
+    </footer>
+  </main>
+</div>
+
+<div id="jobs" aria-live="polite"></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="modal-root"></div>
+
+<script src="/static/icons.js"></script>
+<script src="/static/radial.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
